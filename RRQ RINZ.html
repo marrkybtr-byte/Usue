@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rak Buku — Alfa</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#8b5cf6; /* ungu */
+      --muted:#94a3b8;
+      --shelf:#3b2f2f;
+      --text:#e6eef8;
+      --glass: rgba(255,255,255,0.04);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,#071129 0%, #0b1726 60%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .container{
+      width:100%;
+      max-width:1100px;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+
+    .logo{
+      background:linear-gradient(135deg,var(--accent), #06b6d4);
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:700;
+      box-shadow:0 6px 18px rgba(139,92,246,0.12);
+    }
+
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .topbar{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:12px;
+      align-items:center;
+    }
+
+    .controls{
+      display:flex;
+      gap:8px;
+      background:var(--glass);
+      padding:10px;
+      border-radius:12px;
+    }
+
+    .controls input[type="text"], .controls select{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:8px;
+      outline:none;
+      width:100%;
+    }
+
+    .form-add{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .form-add input[type="text"], .form-add input[type="number"]{
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:transparent;
+      color:var(--text);
+      min-width:160px;
+    }
+
+    .btn{
+      background:var(--accent);
+      color:white;
+      padding:8px 12px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:0 8px 18px rgba(139,92,246,0.12);
+    }
+
+    .btn.ghost{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.05);
+      color:var(--text);
+      box-shadow:none;
+    }
+
+    main{
+      margin-top:18px;
+    }
+
+    /* shelf */
+    .shelf{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:18px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow:0 10px 30px rgba(2,6,23,0.6);
+    }
+
+    .books-grid{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      padding-bottom:18px;
+    }
+
+    .book{
+      width:120px;
+      min-height:170px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+      border-radius:6px;
+      padding:12px;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      box-shadow: 0 6px 20px rgba(2,6,23,0.55);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+
+    .book:hover{ transform: translateY(-6px); box-shadow:0 18px 40px rgba(2,6,23,0.7); }
+
+    .spine{
+      position:absolute;
+      left:-18px;
+      top:12px;
+      bottom:12px;
+      width:18px;
+      border-radius:4px;
+      transform:skewY(-10deg);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      writing-mode:vertical-rl;
+      text-orientation:mixed;
+      font-size:12px;
+      font-weight:600;
+      color:rgba(255,255,255,0.9);
+      padding:6px 0;
+    }
+
+    .book .title{ font-size:13px; font-weight:700; margin:0 0 6px 0; color:var(--text); text-overflow: ellipsis; overflow:hidden; white-space:nowrap; }
+    .book .author{ font-size:12px; color:var(--muted); margin:0 0 8px 0; }
+    .book .meta{ display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); justify-content:space-between; }
+
+    .shelf-plank{
+      height:18px;
+      margin-top:10px;
+      background:linear-gradient(180deg,#7a5a41,#4b3628);
+      border-radius:6px;
+      box-shadow: 0 6px 10px rgba(0,0,0,0.4) inset;
+    }
+
+    .book-controls{
+      display:flex;
+      gap:6px;
+      margin-top:8px;
+      align-items:center;
+    }
+
+    .chip{
+      padding:6px 8px;
+      border-radius:999px;
+      font-size:12px;
+      border:none;
+      cursor:pointer;
+      background:rgba(255,255,255,0.03);
+      color:var(--text);
+    }
+
+    .chip.read{ background: linear-gradient(90deg, rgba(16,185,129,0.14), rgba(16,185,129,0.06)); color:var(--success); border:1px solid rgba(16,185,129,0.12); font-weight:600; }
+
+    .empty{
+      text-align:center;
+      padding:32px 12px;
+      color:var(--muted);
+    }
+
+    footer{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:13px;
+      text-align:center;
+    }
+
+    /* responsive */
+    @media (max-width:720px){
+      .topbar{ grid-template-columns: 1fr; }
+      .controls{ flex-direction:column; }
+      .books-grid{ justify-content:center; }
+      .book{ width:46%; min-width:140px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header>
+      <div class="logo">RakBuku</div>
+      <div>
+        <h1>Rak Buku Digital</h1>
+        <p class="lead">Tambah koleksi, tandai sudah dibaca, dan cari buku favoritmu.</p>
+      </div>
+    </header>
+
+    <div class="topbar">
+      <div class="controls" aria-hidden="false">
+        <input id="search" type="text" placeholder="Cari judul atau penulis..." aria-label="Cari buku" />
+        <select id="sort" aria-label="Urutkan buku">
+          <option value="newest">Urutkan: Terbaru</option>
+          <option value="oldest">Urutkan: Terlama</option>
+          <option value="title-asc">Judul A → Z</option>
+          <option value="title-desc">Judul Z → A</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
+        <button id="clearAll" class="btn ghost" title="Kosongkan rak">Kosongkan Rak</button>
+        <button id="exportBtn" class="btn ghost" title="Ekspor JSON">Ekspor</button>
+      </div>
+    </div>
+
+    <form id="addForm" class="form-add" onsubmit="return false" aria-label="Form tambah buku">
+      <input id="title" type="text" placeholder="Judul buku" required />
+      <input id="author" type="text" placeholder="Penulis" required />
+      <input id="year" type="number" placeholder="Tahun (opsional)" min="1000" max="2100" />
+      <input id="color" type="text" placeholder="Warna sampul (CSS color, mis. #ff6b6b atau peru)" />
+      <button id="addBtn" class="btn">Tambah Buku</button>
+    </form>
+
+    <main class="shelf" aria-live="polite">
+      <div id="booksGrid" class="books-grid" role="list"></div>
+      <div class="shelf-plank" aria-hidden="true"></div>
+    </main>
+
+    <footer>
+      <small>Dibuat dengan ❤️ · Data disimpan di browser (localStorage)</small>
+    </footer>
+  </div>
+
+  <script>
+    /* ======= Model & Storage ======= */
+    const STORAGE_KEY = 'rakBuku.v1';
+
+    const sample = [
+      { id: id(), title: 'Laskar Pelangi', author: 'Andrea Hirata', year: 2005, color: '#f97316', read: true },
+      { id: id(), title: 'Atomic Habits', author: 'James Clear', year: 2018, color: '#06b6d4', read: false },
+      { id: id(), title: 'Sapiens', author: 'Yuval Noah Harari', year: 2011, color: '#8b5cf6', read: false }
+    ];
+
+    function id(){ return 'b-' + Math.random().toString(36).slice(2,9); }
+
+    function load(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
+          return sample.slice();
+        }
+        return JSON.parse(raw);
+      } catch(e){
+        console.error('Gagal memuat data', e);
+        return sample.slice();
+      }
+    }
+
+    function save(arr){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    /* ======= UI ======= */
+    const booksGrid = document.getElementById('booksGrid');
+    const searchEl = document.getElementById('search');
+    const sortEl = document.getElementById('sort');
+    const addForm = document.getElementById('addForm');
+    const titleEl = document.getElementById('title');
+    const authorEl = document.getElementById('author');
+    const yearEl = document.getElementById('year');
+    const colorEl = document.getElementById('color');
+    const addBtn = document.getElementById('addBtn');
+    const clearAllBtn = document.getElementById('clearAll');
+    const exportBtn = document.getElementById('exportBtn');
+
+    let books = load();
+
+    function render(){
+      booksGrid.innerHTML = '';
+      const q = searchEl.value.trim().toLowerCase();
+      const sortVal = sortEl.value;
+
+      let view = books.slice();
+
+      if(q){
+        view = view.filter(b =>
+          (b.title||'').toLowerCase().includes(q) ||
+          (b.author||'').toLowerCase().includes(q)
+        );
+      }
+
+      // sorting
+      switch(sortVal){
+        case 'newest': view.sort((a,b)=> (b._created||0) - (a._created||0) ); break;
+        case 'oldest': view.sort((a,b)=> (a._created||0) - (b._created||0) ); break;
+        case 'title-asc': view.sort((a,b)=> a.title.localeCompare(b.title)); break;
+        case 'title-desc': view.sort((a,b)=> b.title.localeCompare(a.title)); break;
+      }
+
+      if(view.length === 0){
+        const emp = document.createElement('div');
+        emp.className = 'empty';
+        emp.textContent = 'Rak kosong — coba tambahkan buku atau ubah kata pencarian.';
+        booksGrid.appendChild(emp);
+        return;
+      }
+
+      view.forEach(book => {
+        const el = document.createElement('div');
+        el.className = 'book';
+        el.setAttribute('role','listitem');
+
+        // spine
+        const spine = document.createElement('div');
+        spine.className = 'spine';
+        spine.style.background = book.color || '#374151';
+        spine.textContent = (book.title && book.title.length>14) ? book.title.slice(0,14)+'…' : book.title;
+        el.appendChild(spine);
+
+        // content
+        const t = document.createElement('h3');
+        t.className = 'title';
+        t.textContent = book.title;
+        el.appendChild(t);
+
+        const a = document.createElement('div');
+        a.className = 'author';
+        a.textContent = book.author + (book.year ? ' · '+book.year : '');
+        el.appendChild(a);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+
+        const idSpan = document.createElement('div');
+        idSpan.textContent = book.id.slice(-5);
+        meta.appendChild(idSpan);
+
+        const ctrl = document.createElement('div');
+        ctrl.className = 'book-controls';
+
+        const readBtn = document.createElement('button');
+        readBtn.className = 'chip' + (book.read ? ' read' : '');
+        readBtn.textContent = book.read ? 'Sudah dibaca' : 'Belum';
+        readBtn.title = 'Toggle status baca';
+        readBtn.onclick = () => {
+          book.read = !book.read;
+          save(books);
+          render();
+        };
+        ctrl.appendChild(readBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'chip';
+        delBtn.textContent = 'Hapus';
+        delBtn.title = 'Hapus buku ini';
+        delBtn.onclick = () => {
+          if(!confirm('Hapus "'+book.title+'"?')) return;
+          books = books.filter(b => b.id !== book.id);
+          save(books);
+          render();
+        };
+        ctrl.appendChild(delBtn);
+
+        meta.appendChild(ctrl);
+
+        el.appendChild(meta);
+        booksGrid.appendChild(el);
+      });
+    }
+
+    /* ======= Events ======= */
+    addBtn.addEventListener('click', () => {
+      const title = titleEl.value.trim();
+      const author = authorEl.value.trim();
+      const year = parseInt(yearEl.value)||'';
+      const color = colorEl.value.trim() || '#' + Math.floor(Math.random()*16777215).toString(16);
+
+      if(!title || !author){
+        alert('Isi judul dan penulis terlebih dahulu.');
+        return;
+      }
+
+      const newBook = {
+        id: id(),
+        title,
+        author,
+        year: year || undefined,
+        color,
+        read: false,
+        _created: Date.now()
+      };
+
+      books.unshift(newBook); // paling depan
+      save(books);
+      titleEl.value = '';
+      authorEl.value = '';
+      yearEl.value = '';
+      colorEl.value = '';
+      render();
+      titleEl.focus();
+    });
+
+    searchEl.addEventListener('input', debounce(render, 200));
+    sortEl.addEventListener('change', render);
+
+    clearAllBtn.addEventListener('click', () => {
+      if(!confirm('Yakin ingin mengosongkan seluruh rak? Tindakan ini tidak dapat dibatalkan.')) return;
+      books = [];
+      save(books);
+      render();
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const dataStr = JSON.stringify(books, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rak-buku.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    /* helper: debounce */
+    function debounce(fn, ms=150){
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(()=>fn(...args), ms);
+      };
+    }
+
+    // Ensure created timestamps for existing items
+    books = books.map(b => ({ _created: b._created || Date.now(), ...b }));
+
+    // initial render
+    render();
+
+  </script>
+</body>
+</html>
